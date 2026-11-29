@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Defaults mirror udisks2: the user at the console may mount and eject
+     removable media; anything that can change the backup, or affects other
+     users' processes, needs an administrator. -->
+<policyconfig>
+  <vendor>systemd-crypt-automount</vendor>
+  <vendor_url>https://github.com/un1tz3r0/systemd-crypt-automount</vendor_url>
+  <icon_name>io.github.un1tz3r0.SystemdCryptAutomount</icon_name>
+
+  <action id="io.github.un1tz3r0.SystemdCryptAutomount.Helper.mount">
+    <description>Mount a backup drive read-only</description>
+    <message>Authentication is required to mount a backup drive</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.un1tz3r0.SystemdCryptAutomount.Helper.mount-writable">
+    <description>Mount a backup drive with write access</description>
+    <message>Authentication is required to mount a backup drive with write access</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.un1tz3r0.SystemdCryptAutomount.Helper.eject">
+    <description>Unmount and eject a backup drive</description>
+    <message>Authentication is required to eject a backup drive</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+  </action>
+
+  <action id="io.github.un1tz3r0.SystemdCryptAutomount.Helper.kill-other-users">
+    <description>Stop other users' programs that are using a backup drive</description>
+    <message>Authentication is required to stop programs belonging to other users</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

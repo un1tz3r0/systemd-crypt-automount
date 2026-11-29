@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="io.github.un1tz3r0.SystemdCryptAutomount" path="/io/github/un1tz3r0/SystemdCryptAutomount/">
+    <key name="autostart" type="b"><default>true</default>
+      <summary>Start the backup-drive agent at login</summary></key>
+    <key name="auto-prompt" type="b"><default>true</default>
+      <summary>Offer to unlock backup drives when they are plugged in</summary>
+      <description>Unencrypted backups are mounted read-only without asking.</description></key>
+  </schema>
+</schemalist>

@@ -1,0 +1,2 @@
+option('system_helper', type: 'boolean', value: false,
+  description: 'Also install the root D-Bus helper (system bus policy, systemd unit, polkit actions). Only useful with prefix=/usr; for a ~/.local install use tools/install-helper.sh instead.')

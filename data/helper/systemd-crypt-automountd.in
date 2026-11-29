@@ -1,0 +1,8 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Root helper launcher. -I (isolated mode) ignores PYTHON* variables and the
+# user's site-packages; the only extra import path is the root-owned copy.
+import sys
+sys.path.insert(0, '@helperlibdir@')
+from systemd_crypt_automount.helper import main
+sys.exit(main())

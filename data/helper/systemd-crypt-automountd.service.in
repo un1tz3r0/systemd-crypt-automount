@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Backup-drive mount helper (systemd-crypt-automount)
+Documentation=https://github.com/un1tz3r0/systemd-crypt-automount
+
+[Service]
+Type=dbus
+BusName=io.github.un1tz3r0.SystemdCryptAutomount.Helper
+ExecStart=@libexecdir@/systemd-crypt-automountd
+Restart=on-failure
+# No ProtectSystem/ProtectHome/PrivateTmp: any of them gives the service a
+# private mount namespace, and the backups it mounts would be invisible to
+# everyone else.

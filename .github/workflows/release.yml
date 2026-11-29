@@ -1,0 +1,84 @@
+name: Release
+
+# When a merge to main changes meson.build's version to one with no tag yet,
+# tag that commit and publish a release with the artifacts CI built for the
+# pull request. Tagging and releasing happen here rather than in a separate
+# on-tag workflow because tags pushed with GITHUB_TOKEN don't trigger other
+# workflows.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(sed -nE "0,/^[[:space:]]*version:[[:space:]]*'([^']+)'.*/s//\1/p" meson.build)
+          test -n "$version" || { echo "::error::no version in meson.build"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged; nothing to release."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Find the pull request's CI run
+        if: steps.version.outputs.new == 'true'
+        id: pr
+        run: |
+          # The PR this commit came from (merge, squash or rebase merge).
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0]')
+          if [ -z "$pr" ] || [ "$pr" = null ]; then
+            echo "::warning::v${{ steps.version.outputs.version }} is untagged, but $SHA isn't from a merged pull request, so there are no PR artifacts to release. Bump the version in a PR to release it."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          number=$(echo "$pr" | jq -r .number)
+          head=$(echo "$pr" | jq -r .head.sha)
+          run=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$head&event=pull_request&status=success&per_page=1" \
+                --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run" ]; then
+            echo "::error::no successful CI run for PR #$number (head $head)"
+            exit 1
+          fi
+          echo "PR #$number, head $head, CI run $run"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+
+      - name: Download artifacts
+        if: steps.pr.outputs.found == 'true'
+        run: gh run download "${{ steps.pr.outputs.run }}" --repo "$REPO" --name dist --dir dist && ls -l dist
+
+      - name: Tag and release
+        if: steps.pr.outputs.found == 'true'
+        run: |
+          tag="v${{ steps.version.outputs.version }}"
+          git tag "$tag" "$SHA"
+          git push origin "$tag"
+          gh release create "$tag" dist/* --repo "$REPO" --verify-tag --title "$tag" \
+            --generate-notes \
+            --notes "Built by CI for #${{ steps.pr.outputs.number }} (run ${{ steps.pr.outputs.run }})."

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Backup Drives
+Comment=Unlock and mount backups of old systems
+Exec=systemd-crypt-automount
+Icon=@APP_ID@
+Terminal=false
+Type=Application
+Categories=System;GTK;
+Keywords=backup;zfs;luks;lvm;mount;unlock;eject;
+StartupNotify=true
+X-GNOME-UsesNotifications=true

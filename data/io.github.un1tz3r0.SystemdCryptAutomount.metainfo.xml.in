@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Backup Drives</name>
+  <summary>Unlock and mount backups of old systems</summary>
+  <description>
+    <p>
+      Watches for removable disks holding old Linux installs (ZFS pools with
+      an encrypted keystore, or LUKS and LVM volumes), asks for the
+      passphrase and mounts them read-only under /mnt. Eject cleans up
+      again: unmount, export the pool, close LVM and LUKS.
+    </p>
+  </description>
+  <launchable type="desktop-id">@APP_ID@.desktop</launchable>
+  <developer id="io.github.un1tz3r0">
+    <name>un1tz3r0</name>
+  </developer>
+  <url type="homepage">https://github.com/un1tz3r0/systemd-crypt-automount</url>
+  <content_rating type="oars-1.1"/>
+</component>

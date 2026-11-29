@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            meson ninja-build python3-gi python3-pytest gir1.2-gtk-4.0 gir1.2-adw-1 \
+            gir1.2-secret-1 gir1.2-gudev-1.0 libglib2.0-bin desktop-file-utils \
+            appstream libxml2-utils dpkg-dev
+
+      - name: Configure
+        run: meson setup _build -Dprefix=/usr -Dsystem_helper=true
+
+      - name: Test
+        run: meson test -C _build --print-errorlogs
+
+      - name: Source tarball
+        run: meson dist -C _build --no-tests --formats xztar
+
+      - name: Debian package
+        run: tools/build-deb.sh _build dist
+
+      - name: Collect artifacts
+        run: |
+          cp _build/meson-dist/*.tar.xz _build/meson-dist/*.sha256sum dist/
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error

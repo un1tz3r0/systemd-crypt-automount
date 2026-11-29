@@ -1,0 +1,20 @@
+#!@PYTHON@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Backup-drive agent: asks for passphrases and shows mount progress."""
+import os
+import signal
+import sys
+
+VERSION = '@VERSION@'
+pkgdatadir = '@pkgdatadir@'
+builddir = '@builddir@'
+if os.path.dirname(os.path.realpath(__file__)) == builddir:
+    sys.path.insert(1, '@srcdir@')
+else:
+    sys.path.insert(1, pkgdatadir)
+
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+if __name__ == '__main__':
+    from systemd_crypt_automount import agent
+    sys.exit(agent.main())
